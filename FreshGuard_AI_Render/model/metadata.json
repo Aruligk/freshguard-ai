@@ -1,0 +1,21 @@
+{
+  "run_id": "be8f72b55292",
+  "trained_at": "2026-12-21T09:30:12.324954+00:00",
+  "architecture": "MobileNetV2 CNN",
+  "image_size": [
+    224,
+    224
+  ],
+  "freshness_labels": [
+    "fresh",
+    "moderately_fresh",
+    "spoiled"
+  ],
+  "food_labels": [
+    "apple",
+    "banana",
+    "orange"
+  ],
+  "tensorflow_version": "2.22.0",
+  "preprocessing": "EXIF transpose; RGB; PIL bilinear resize; in-model scaling"
+}

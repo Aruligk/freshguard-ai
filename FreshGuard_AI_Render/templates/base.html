@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ title }} · FreshGuard AI</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+<meta name="theme-color" content="#143d32">
+<script src="{{ url_for('static', filename='app.js') }}" defer></script>
+{% block head %}{% endblock %}
+</head>
+<body>
+{% if current_user %}
+<div class="shell">
+<aside class="sidebar">
+<a class="brand" href="{{ url_for('home') }}"><span class="brandmark">F<span>✦</span></span><span>FreshGuard <small>AI</small></span></a>
+<nav>
+<a class="{{ 'active' if request.endpoint == 'dashboard' }}" href="{{ url_for('dashboard') }}"><span>▦</span> Dashboard</a>
+<a class="{{ 'active' if request.endpoint in ['prediction','result'] }}" href="{{ url_for('prediction') }}"><span>◎</span> New prediction</a>
+<a class="{{ 'active' if request.endpoint == 'evaluation' }}" href="{{ url_for('evaluation') }}"><span>▥</span> Evaluation metrics</a>
+<a class="{{ 'active' if request.endpoint == 'history' }}" href="{{ url_for('history') }}"><span>◷</span> History</a>
+{% if current_user['is_admin'] %}<a class="{{ 'active' if request.endpoint == 'admin' }}" href="{{ url_for('admin') }}"><span>⚙</span> Admin</a>{% endif %}
+</nav>
+<div class="sidebar-bottom"><div class="profile"><div class="avatar">{{ current_user['name'][0]|upper }}</div><div><strong>{{ current_user['name'] }}</strong><small>{{ "Administrator" if current_user['is_admin'] else "Member" }}</small></div></div><form action="{{ url_for('logout') }}" method="post"><input name="csrf" type="hidden" value="{{ csrf }}"><button class="logout" type="submit">Sign out ↗</button></form></div>
+</aside>
+<main class="workspace"><header class="top"><button id="menu-toggle" class="mobile-menu" aria-label="Open navigation">☰</button><span class="breadcrumb">Workspace / {{ title }}</span><a class="top-home" href="{{ url_for('home') }}">Home ↗</a></header>
+{% else %}
+<header class="public-header"><a class="brand" href="{{ url_for('home') }}"><span class="brandmark">F<span>✦</span></span><span>FreshGuard <small>AI</small></span></a><nav><a href="{{ url_for('home') }}">Home</a><a href="{{ url_for('login') }}">Sign in</a><a class="button small" href="{{ url_for('register') }}">Get started</a></nav></header><main class="public-main">
+{% endif %}
+{% with messages=get_flashed_messages(with_categories=true) %}{% if messages %}<div class="flashes">{% for category,message in messages %}<div class="flash {{category}}" role="status">{{message}}</div>{% endfor %}</div>{% endif %}{% endwith %}
+{% block content %}{% endblock %}
+<footer>FreshGuard AI <span>·</span> Visual quality assessment, not a food-safety guarantee.</footer>
+</main>{% if current_user %}</div>{% endif %}
+</body>
+</html>

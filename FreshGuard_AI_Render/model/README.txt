@@ -1,0 +1,1 @@
+This deployment contains freshguard.onnx, metadata.json and metrics.json from the supplied trained CNN. ONNX deterministic inference removes training-only augmentations and dropout, while preserving learned weights and scaling. Evaluation metrics are from the original Colab test.
