@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><h1>Freshness analytics</h1><p>Review trends in your own recorded AI assessments.</p></div><form method="get" class="period-form"><label>Time range<select name="days" onchange="this.form.submit()">{% for d in [7,30,90] %}<option value="{{d}}" {{'selected' if days==d}}>Last {{d}} days</option>{% endfor %}</select></label><noscript><button type="submit" class="button">Apply</button></noscript></form></section>
+<p class="analytics-date">{{start.strftime('%d %b %Y')}} – {{today.strftime('%d %b %Y')}} (UTC)</p>
+<div class="stats">
+<div class="panel stat"><span>Total assessments</span><strong>{{total}}</strong><small>Selected period</small></div>
+{% for k in ['fresh','moderately_fresh','spoiled'] %}<div class="panel stat"><span><i class="status-dot {{k}}"></i>{{labels[k]}}</span><strong>{{counts[k]}}</strong><small>{{'%.1f'|format(counts[k]*100/total) if total else '0.0'}}% of assessments</small></div>{% endfor %}
+</div>
+{% if total %}
+<section class="panel block trend-panel">
+  <div class="section-heading"><div><h2>Assessment trends</h2><p>Count by freshness status and date range.</p></div></div>
+  <div class="chart-key">{% for k in ['fresh','moderately_fresh','spoiled'] %}<span><i class="status-dot {{k}}"></i>{{labels[k]}}</span>{% endfor %}</div>
+  <div class="trend-scroll">
+    <div class="trend-chart" style="--buckets:{{buckets|length}}" role="img" aria-label="Assessment counts over time; detailed values are in the table below.">
+      {% for b in buckets %}
+      <div class="trend-column" title="{{b.first}}{% if b.first!=b.last %} – {{b.last}}{% endif %}: {% for k,n in b.counts.items() %}{{labels[k]}} {{n}}{{'; ' if not loop.last}}{% endfor %}">
+        <div class="trend-plot"><div class="trend-stack" style="height:{{b.total/peak*100}}%"><span class="trend-value">{{b.total}}</span>{% for k in ['spoiled','moderately_fresh','fresh'] %}{% if b.counts[k] %}<div class="trend-segment {{k}}" style="flex:{{b.counts[k]}}"></div>{% endif %}{% endfor %}</div></div>
+        <span class="trend-label">{{b.first}}{% if b.first!=b.last %}<small>{{b.last}}</small>{% endif %}</span>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  <details class="data-details"><summary>View chart data</summary><div class="table-wrap"><table><thead><tr><th>Date range</th>{% for k in ['fresh','moderately_fresh','spoiled'] %}<th>{{labels[k]}}</th>{% endfor %}<th>Total</th></tr></thead><tbody>{% for b in buckets %}<tr><td>{{b.first}}{{' – ' ~ b.last if b.first!=b.last}}</td>{% for k in ['fresh','moderately_fresh','spoiled'] %}<td>{{b.counts[k]}}</td>{% endfor %}<td>{{b.total}}</td></tr>{% endfor %}</tbody></table></div></details>
+</section>
+<div class="dashboard-grid">
+  <section class="panel block"><h2>By detected food category</h2><p>Volume of assessments per fruit.</p><div class="distribution">{% for f in foods %}<div><span>{{f.food|replace('_',' ')|title}}</span><strong>{{f.n}}</strong><div class="track"><div class="fill fresh" style="width:{{f.n*100/total}}%"></div></div></div>{% endfor %}</div></section>
+  <section class="panel block"><h2>Freshness distribution</h2><p>Share of all assessments in this period.</p><div class="distribution">{% for k,n in counts.items() %}<div><span>{{labels[k]}}</span><strong>{{'%.1f'|format(n*100/total)}}%</strong><div class="track"><div class="fill {{k}}" style="width:{{n*100/total}}%"></div></div></div>{% endfor %}</div></section>
+</div>
+{% else %}<section class="panel empty model-empty"><span>▥</span><h2>No assessments in this period</h2><p>Run a food assessment to start tracking trends, or select a longer date range.</p><a class="button" href="{{url_for('prediction')}}">New assessment →</a></section>{% endif %}
+<div class="context-info analytics-note">Analytics summarize your model predictions, not independently verified food quality or measurement of model accuracy.</div>
+{% endblock %}

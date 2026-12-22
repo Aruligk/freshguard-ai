@@ -76,3 +76,33 @@ appearance and confidence, not guaranteed food safety or calibrated certainty.
 - `deployment_verification.json`: conversion and integration test evidence.
 
 No source photo, password, user database, or private environment variable is included.
+
+## UI and registration refresh
+The registration form now accepts a unique username, full name, email, optional
+mobile and city, an account type, password confirmation and a demo acknowledgement.
+Sign-in supports either email or username; previous accounts can sign in with
+their original email. SQLite adds the new nullable profile columns and a username
+unique index automatically on first use, without removing existing records.
+This is still a demonstration; use test details only and keep the database private.
+
+The hero photograph is from Unsplash:
+https://unsplash.com/photos/a-wicker-basket-filled-with-bananas-apples-and-oranges-2ZgflmYgK_E
+
+When using the existing GitHub repository, keep the Render service's current root
+directory (FreshGuard_AI_Render), build command and start command unchanged.
+No model files or requirements are changed by the UI refresh.
+
+## V3 assessment records and analytics
+New assessment fields (all optional): declared fruit category, purchase date,
+storage method, storage duration in days, batch ID and observations. The form
+validates these fields and stores them alongside the original prediction.
+The MobileNetV2 model still receives only the image; these fields do not
+modify inference or estimate expiration/safety. Existing databases migrate
+automatically without deleting users or previous predictions.
+
+Users can download an owner-scoped PDF assessment, search history by batch,
+fruit or image name, filter by freshness, export the filtered CSV, and view
+their own 7-, 30- or 90-day analytics. The PDF uses built-in report fonts;
+English is recommended for fully readable observations in the PDF.
+Run `python -m pip install -r requirements.txt` before running V3, as
+ReportLab is now required for PDF export. Render installs it on the next build.

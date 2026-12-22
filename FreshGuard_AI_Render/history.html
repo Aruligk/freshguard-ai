@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block content %}
+<section class="page-heading"><div><h1>Prediction history</h1><p>Find food assessments, review batches and download records.</p></div><a class="button" href="{{url_for('export_history',status=selected,q=search)}}">↓ Export {{'filtered ' if selected or search else ''}}CSV</a></section>
+<section class="panel block">
+  <div class="section-heading"><h2>Assessments <span class="record-count">{{records|length}}</span></h2></div>
+  <form class="history-filters" method="get">
+    <label>Search<input type="search" name="q" maxlength="80" placeholder="Batch ID, food or file name" value="{{search}}"></label>
+    <label>Freshness<select name="status"><option value="">All statuses</option>{% for k,v in labels.items() %}<option value="{{k}}" {{'selected' if selected==k}}>{{v}}</option>{% endfor %}</select></label>
+    <button class="button" type="submit">Filter</button>
+    {% if selected or search %}<a class="outline" href="{{url_for('history')}}">Clear</a>{% endif %}
+  </form>
+  {% if records %}
+  <div class="table-wrap"><table class="history-table"><thead><tr><th>Detected category</th><th>Batch ID</th><th>Freshness</th><th>Confidence</th><th>Time (UTC)</th><th>Actions</th></tr></thead><tbody>{% for r in records %}
+  <tr><td><strong>{{r['food']|replace('_',' ')|title}}</strong><small class="cell-sub">{{r['filename']}}</small></td><td><span class="table-batch">{{r['batch_id'] or '—'}}</span></td><td><span class="pill {{r['freshness']}}">{{labels[r['freshness']]}}</span></td><td>{{'%.1f'|format(r['confidence']*100)}}%</td><td>{{r['created_at']}}</td><td><div class="row-actions"><a href="{{url_for('result',prediction_id=r['id'])}}">View</a><a href="{{url_for('download_report',prediction_id=r['id'])}}">PDF</a><form method="post" action="{{url_for('delete_prediction',prediction_id=r['id'])}}" data-confirm="Delete this prediction?"><input type="hidden" name="csrf" value="{{csrf}}"><button class="text-button danger" type="submit">Delete</button></form></div></td></tr>
+  {% endfor %}</tbody></table></div>
+  {% else %}<div class="empty"><span>◷</span><h3>No matching predictions</h3><p>{{'Try clearing your filters.' if selected or search else 'New assessments will be saved here automatically.'}}</p><a href="{{url_for('history') if selected or search else url_for('prediction')}}" class="button">{{'Clear filters' if selected or search else 'New assessment'}}</a></div>{% endif %}
+</section>
+{% endblock %}
