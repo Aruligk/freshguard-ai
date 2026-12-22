@@ -1,6 +1,39 @@
 document.addEventListener("DOMContentLoaded", () => {
   const menu = document.querySelector("#menu-toggle");
-  if (menu) menu.addEventListener("click", () => document.querySelector(".sidebar").classList.toggle("open"));
+  if (menu) {
+    const sidebar = document.querySelector(".sidebar");
+    const backdrop = document.querySelector("#nav-backdrop");
+    const setMenu = open => {
+      sidebar.classList.toggle("open", open);
+      backdrop.hidden = !open;
+      menu.setAttribute("aria-expanded", String(open));
+    };
+    menu.addEventListener("click", () => setMenu(!sidebar.classList.contains("open")));
+    backdrop.addEventListener("click", () => { setMenu(false); menu.focus(); });
+    document.addEventListener("keydown", e => {
+      if (e.key === "Escape" && sidebar.classList.contains("open")) { setMenu(false); menu.focus(); }
+    });
+    window.addEventListener("resize", () => { if (window.innerWidth > 690) setMenu(false); });
+  }
+  document.querySelectorAll("[data-password-toggle]").forEach(button => {
+    button.addEventListener("click", () => {
+      const input = document.getElementById(button.dataset.passwordToggle);
+      const show = input.type === "password";
+      input.type = show ? "text" : "password";
+      button.textContent = show ? "Hide" : "Show";
+      button.setAttribute("aria-pressed", String(show));
+      button.setAttribute("aria-label", (show ? "Hide " : "Show ") + (input.id === "password" ? "password" : "confirmation password"));
+    });
+  });
+  const password = document.querySelector("#password");
+  const confirmPassword = document.querySelector("#confirm-password");
+  if (password && confirmPassword) {
+    const validateMatch = () => {
+      confirmPassword.setCustomValidity(confirmPassword.value && password.value !== confirmPassword.value ? "Passwords do not match." : "");
+    };
+    password.addEventListener("input", validateMatch);
+    confirmPassword.addEventListener("input", validateMatch);
+  }
   document.querySelectorAll("form[data-confirm]").forEach(form => {
     form.addEventListener("submit", e => { if (!confirm(form.dataset.confirm)) e.preventDefault(); });
   });
@@ -11,7 +44,19 @@ document.addEventListener("DOMContentLoaded", () => {
     let objectUrl;
     input.addEventListener("change", () => {
       const file = input.files[0];
-      if (!file) return;
+      if (!file) {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        preview.removeAttribute("src"); preview.hidden = true;
+        document.querySelector("#upload-copy").hidden = false;
+        document.querySelector("#file-name").textContent = "";
+        return;
+      }
+      if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || file.size > 10 * 1024 * 1024) {
+        input.value = "";
+        input.dispatchEvent(new Event("change"));
+        alert("Choose a JPEG, PNG or WebP image no larger than 10 MB.");
+        return;
+      }
       if (objectUrl) URL.revokeObjectURL(objectUrl);
       objectUrl = URL.createObjectURL(file);
       preview.src = objectUrl;
