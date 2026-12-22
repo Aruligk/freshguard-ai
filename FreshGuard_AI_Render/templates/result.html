@@ -1,6 +1,22 @@
 {% extends "base.html" %}
 {% block content %}
-<section class="page-heading"><div><h1>Prediction result</h1><p>{{record['filename']}} · {{record['created_at']}}</p></div><a class="button" href="{{url_for('prediction')}}">+ New prediction</a></section>
+<section class="page-heading"><div><h1>Assessment result</h1><p>Assessment #{{record['id']}} · {{record['created_at']}}</p></div><div class="result-actions"><a class="outline" href="{{url_for('download_report',prediction_id=record['id'])}}">↓ Download PDF</a><a class="button" href="{{url_for('prediction')}}">+ New assessment</a></div></section>
 <div class="result-hero {{record['freshness']}}"><div><span>VISUAL FRESHNESS</span><h1>{{labels[record['freshness']]}}</h1><p>Detected category: <strong>{{record['food']|replace('_',' ')|title}}</strong></p></div><div class="confidence"><strong>{{'%.1f'|format(record['confidence']*100)}}%</strong><span>Model confidence</span></div></div>
-<div class="dashboard-grid"><section class="panel block"><h2>Freshness probabilities</h2><p>Model output for each class.</p><div class="distribution">{% for key,p in probabilities.items() %}<div><span>{{labels[key]}}</span><strong>{{'%.1f'|format(p*100)}}%</strong><div class="track"><div class="fill {{key}}" style="width:{{p*100}}%"></div></div></div>{% endfor %}</div><p class="note">Food-category confidence: {{'%.1f'|format(record['food_confidence']*100)}}%.</p></section><section class="panel block"><h2>Storage guidance</h2><p>{{tip}}</p><div class="notice">Image-based scores are not guarantees of food safety. Invisible contamination may be present even when food looks fresh.</div><a class="outline" href="{{url_for('history')}}">View history ↗</a></section></div>
+{% if record['declared_food'] and record['declared_food'] != record['food'] %}<div class="notice mismatch-notice">Category check: you entered <strong>{{record['declared_food']|title}}</strong>, but the model detected <strong>{{record['food']|title}}</strong>. Review the image and category.</div>{% endif %}
+<div class="dashboard-grid">
+<section class="panel block"><h2>Freshness probabilities</h2><p>Model output for each class.</p><div class="distribution">{% for key,p in probabilities.items() %}<div><span>{{labels[key]}}</span><strong>{{'%.1f'|format(p*100)}}%</strong><div class="track"><div class="fill {{key}}" style="width:{{p*100}}%"></div></div></div>{% endfor %}</div><p class="note">Food-category confidence: {{'%.1f'|format(record['food_confidence']*100)}}%.</p></section>
+<section class="panel block"><h2>Storage guidance</h2><p>{{tip}}</p><div class="notice">Image-based scores are not guarantees of food safety. Invisible contamination may be present even when food looks fresh.</div></section>
+</div>
+<section class="panel block">
+  <div class="section-heading"><div><h2>Recorded food details</h2><p>Information entered by you, separate from AI predictions.</p></div><a href="{{url_for('history')}}">View history →</a></div>
+  <dl class="profile-details record-details">
+    <div><dt>Image</dt><dd>{{record['filename']}}</dd></div>
+    <div><dt>Declared category</dt><dd>{{record['declared_food']|title if record['declared_food'] else 'Automatic / not recorded'}}</dd></div>
+    <div><dt>Purchase date</dt><dd>{{record['purchase_date'] or 'Not recorded'}}</dd></div>
+    <div><dt>Storage method</dt><dd>{{record['storage_method'] or 'Not recorded'}}</dd></div>
+    <div><dt>Storage duration</dt><dd>{{record['storage_days'] ~ ' days' if record['storage_days'] is not none else 'Not recorded'}}</dd></div>
+    <div><dt>Batch ID</dt><dd>{{record['batch_id'] or 'Not recorded'}}</dd></div>
+    <div class="record-observations"><dt>Additional observations</dt><dd>{{record['observations'] or 'Not recorded'}}</dd></div>
+  </dl>
+</section>
 {% endblock %}

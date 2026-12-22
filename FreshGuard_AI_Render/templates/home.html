@@ -1,12 +1,38 @@
 {% extends "base.html" %}
 {% block content %}
 <section class="hero">
-<div class="hero-copy"><div class="eyebrow"><span class="dot"></span> COMPUTER VISION FOR FOOD QUALITY</div><h1>Know freshness.<br><em>Reduce waste.</em></h1><p>Analyze fruits and vegetables with a trained convolutional neural network. Understand visible freshness, review confidence, and track your assessments in one workspace.</p><div class="actions"><a class="button" href="{{ url_for('prediction') if current_user else url_for('register') }}">Start analyzing <span>↗</span></a><a class="outline" href="{{ url_for('dashboard') if current_user else url_for('login') }}">Open dashboard</a></div></div>
-<div class="hero-visual"><div class="scan-demo"><div class="demo-top"><span>FRESHNESS ANALYSIS</span><span class="demo-indicator"><i></i> Model workspace</span></div><div class="scan-art"><div class="grid-lines"></div><div class="scan-box"><span class="scan-corner tl"></span><span class="scan-corner tr"></span><span class="scan-corner bl"></span><span class="scan-corner br"></span><span class="produce">🍎</span><div class="scan-line"></div></div></div><div class="demo-bottom"><span>Image → CNN → assessment</span><span class="pill {{'fresh' if ready else 'moderately_fresh'}}">{{'Model files ready' if ready else 'Training required'}}</span></div></div></div>
+  <div class="hero-copy">
+    <h1>{{ project_title }}</h1>
+    <p>Assess visible food freshness with computer vision. Upload an apple, banana or orange image, get an AI assessment, record storage details, track freshness trends and download reports.</p>
+    <div class="actions">
+      <a class="button" href="{{ url_for('prediction') if current_user else url_for('register') }}">Analyze food <span aria-hidden="true">→</span></a>
+      <a class="outline" href="{{ url_for('dashboard') if current_user else url_for('login') }}">Open dashboard</a>
+    </div>
+    <div class="hero-support"><i class="status-dot {{ 'fresh' if ready else 'moderately_fresh' }}"></i>{{ 'Trained model connected' if ready else 'Model setup required' }} <span>·</span> 3 supported fruit categories</div>
+  </div>
+  <div class="hero-visual">
+    <div class="food-photo">
+      <img src="{{ url_for('static', filename='fruit-basket.jpg') }}" alt="A basket of fresh bananas, apples and oranges">
+      <span class="photo-caption">Supported produce: apple, banana, orange</span>
+    </div>
+    <div class="photo-card"><span class="class-icon green" aria-hidden="true">✓</span><div><strong>Visual quality assessment</strong><small>Fresh · Moderately fresh · Spoiled</small></div></div>
+  </div>
 </section>
-<section class="section"><div class="section-heading"><div><h2>Three visual freshness levels</h2><p>One consistent workflow for every assessment.</p></div></div><div class="three">
-<div class="panel class-card"><span class="class-icon green">●</span><h3>Fresh</h3><p>Fewer visible signs of deterioration.</p></div>
-<div class="panel class-card"><span class="class-icon amber">◐</span><h3>Moderately fresh</h3><p>Some visible changes in appearance.</p></div>
-<div class="panel class-card"><span class="class-icon red">✕</span><h3>Spoiled</h3><p>Visible signs of significant deterioration.</p></div>
-</div></section>
+<section class="section">
+  <div class="section-heading"><div><h2>Understand the freshness result</h2><p>Three classifications based on visible appearance.</p></div></div>
+  <div class="three">
+    <div class="panel class-card"><span class="class-icon green" aria-hidden="true">✓</span><h3>Fresh</h3><p>Fewer visible signs of deterioration.</p></div>
+    <div class="panel class-card"><span class="class-icon amber" aria-hidden="true">◐</span><h3>Moderately fresh</h3><p>Some visible changes in appearance.</p></div>
+    <div class="panel class-card"><span class="class-icon red" aria-hidden="true">✕</span><h3>Spoiled</h3><p>Visible signs of significant deterioration.</p></div>
+  </div>
+</section>
+<section class="panel process-panel">
+  <h2>How it works</h2>
+  <div class="four process-steps">
+    <div><span class="process-icon" aria-hidden="true">↑</span><h3>Upload a photo</h3><p>Choose a clear image of one supported fruit.</p></div>
+    <div><span class="process-icon" aria-hidden="true">+</span><h3>Record food details</h3><p>Add purchase date, batch ID, storage method or observations.</p></div>
+    <div><span class="process-icon" aria-hidden="true">◎</span><h3>Analyze the image</h3><p>The trained MobileNetV2 model estimates visual freshness.</p></div>
+    <div><span class="process-icon" aria-hidden="true">▥</span><h3>Review your results</h3><p>Review confidence, download a PDF report and track freshness trends.</p></div>
+  </div>
+</section>
 {% endblock %}
